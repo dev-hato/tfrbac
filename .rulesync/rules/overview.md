@@ -21,8 +21,6 @@ go test -v -run 'Test_tfrbac/<case>' .  # run a single table-driven case
 bash scripts/format/format/format.sh    # go mod tidy + go fix + go fmt + rulesync generate (CI auto-opens a "Format修正" PR if this produces a diff)
 ```
 
-Linting runs in CI via super-linter (`.github/workflows/super-linter.yml`).
-
 ## Architecture
 
 All logic lives in `main.go` (package `main`):
@@ -43,7 +41,6 @@ All logic lives in `main.go` (package `main`):
 
 ## Tests
 
-`main_test.go` uses table-driven tests (map of named cases) with `testify/require`.
 `Test_tfrbac` runs subtests in parallel.
 `Test_run` does **not** run in parallel, because it calls `os.Chdir` into a temp dir.
 Keep it that way when adding cases.

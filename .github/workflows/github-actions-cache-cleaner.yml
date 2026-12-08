@@ -15,10 +15,12 @@ jobs:
     timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
+      # jscpd:ignore-start
       - uses: cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6 # v0.0.41
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # jscpd:ignore-end
       - uses: dev-hato/github-actions-cache-cleaner@88d68a261462dd5f6f6632adec3fa5cf5466c865 # v0.0.97
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}

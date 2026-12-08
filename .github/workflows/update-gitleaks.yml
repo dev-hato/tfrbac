@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           persist-credentials: false
-      - uses: dev-hato/actions-update-gitleaks@d33ae3f5380b57036a94ecb1a40344d7cb3f20d6 # v0.0.117
+      - uses: dev-hato/actions-update-gitleaks@b60b6389da2fcc6ee592475c592fd62758c9ecfd # v0.0.118
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
           # jscpd:ignore-end

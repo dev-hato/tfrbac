@@ -4,7 +4,7 @@
   "ignoreDeps": ["goreleaser/goreleaser"],
   "packageRules": [
     {
-      "description": "HCSEC-2026-64 (HashiCorp CI compromise on 2026-12-05 UTC): freeze HashiCorp dependencies until releases after the incident are confirmed safe.",
+      "description": "HCSEC-2026-64 (HashiCorp CI compromise on 2026-12-05 09:00〜12-06 09:00 JST): freeze HashiCorp dependencies until releases after the incident are confirmed safe.",
       "matchPackageNames": [
         "/^github\\.com\\/hashicorp\\//",
         "/^hashicorp\\//"

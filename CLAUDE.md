@@ -49,6 +49,14 @@ Keep it that way when adding cases.
     Do not overwrite with `--force` or with `--force-with-lease` without an expected value.
 - If the PR already has reviews, do not force push.
   Address feedback with additional commits so the PR timeline stays in order.
+- Write dates and times in JST, not UTC or any other time zone.
+  This applies to code comments, including those in config files.
+  It also applies to commit messages, PR titles and descriptions, and issues.
+  - Convert times from external sources to JST.
+    For example, `2026-12-05 00:00 UTC` → `2026-12-05 09:00 JST`.
+    Likewise, `2026-12-04 16:00 PST` → `2026-12-05 09:00 JST`.
+  - If a source gives only a date in another time zone, write the JST range it covers.
+    For example, `2026-12-05 UTC` → `2026-12-05 09:00〜12-06 09:00 JST`.
 
 ## Security
 

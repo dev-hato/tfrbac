@@ -12,8 +12,6 @@ go test -v -run 'Test_tfrbac/<case>' .  # run a single table-driven case
 bash scripts/format/format/format.sh    # go mod tidy + go fix + go fmt + rulesync generate (CI auto-opens a "Format修正" PR if this produces a diff)
 ```
 
-Linting runs in CI via super-linter (`.github/workflows/super-linter.yml`).
-
 ## Architecture
 
 All logic lives in `main.go` (package `main`):
@@ -34,7 +32,6 @@ All logic lives in `main.go` (package `main`):
 
 ## Tests
 
-`main_test.go` uses table-driven tests (map of named cases) with `testify/require`.
 `Test_tfrbac` runs subtests in parallel.
 `Test_run` does **not** run in parallel, because it calls `os.Chdir` into a temp dir.
 Keep it that way when adding cases.
@@ -52,6 +49,14 @@ Keep it that way when adding cases.
     Do not overwrite with `--force` or with `--force-with-lease` without an expected value.
 - If the PR already has reviews, do not force push.
   Address feedback with additional commits so the PR timeline stays in order.
+- Write dates and times in JST, not UTC or any other time zone.
+  This applies to code comments, including those in config files.
+  It also applies to commit messages, PR titles and descriptions, and issues.
+  - Convert times from external sources to JST.
+    For example, `2026-12-05 00:00 UTC` → `2026-12-05 09:00 JST`.
+    Likewise, `2026-12-04 16:00 PST` → `2026-12-05 09:00 JST`.
+  - If a source gives only a date in another time zone, write the JST range it covers.
+    For example, `2026-12-05 UTC` → `2026-12-05 09:00〜12-06 09:00 JST`.
 
 ## Security
 

@@ -1,6 +1,6 @@
 module github.com/dev-hato/tfrbac
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/cockroachdb/errors v1.14.0

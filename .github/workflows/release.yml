@@ -18,20 +18,44 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Select release tag
+        id: release_tag
+        run: |
+          tag=$(git describe --tags --exact-match HEAD 2>/dev/null || true)
+          if [[ -z "$tag" ]]; then
+            tag=$(git tag --merged HEAD --sort=-v:refname | awk -F. 'BEGIN { OFS = "." } NR == 1 { $NF += 1; print }')
+          fi
+          git check-ref-format "refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Check for a completed release
+        id: check_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+        run: bash scripts/release/goreleaser/check_published.sh
+      - name: Create local tag
+        if: steps.check_release.outputs.published == 'false'
+        env:
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+        run: |
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            if [[ "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" != "$(git rev-parse HEAD)" ]]; then
+              echo "The local tag $RELEASE_TAG points to a different commit." >&2
+              exit 1
+            fi
+          else
+            git tag -- "$RELEASE_TAG"
+          fi
       - name: Set up Go
+        if: steps.check_release.outputs.published == 'false'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: false
-      - name: Get current tag
-        id: get_current_tag
-        run: echo "current_tag=$(git describe --tags --exact-match 2> /dev/null)" >> "$GITHUB_OUTPUT"
-      # tagがなければ、一つ前のtagからパッチバージョンを1足して新しくtagをつける
-      - if: steps.get_current_tag.outputs.current_tag == ''
-        run: git tag "$(git tag --merged main --sort -v:refname | head -n 1 | awk -F. '{$NF = $NF + 1;} 1' | sed 's/ /./g')"
       # jscpd:ignore-start
       - name: Generate a token
         id: generate_token
+        if: steps.check_release.outputs.published == 'false'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ secrets.PROJECT_AUTOMATION_APP_CLIENT_ID }} # zizmor: ignore[secrets-outside-env]
@@ -43,6 +67,9 @@ jobs:
       # More assembly might be required: Docker logins, GPG, etc.
       # It all depends on your needs.
       - name: Run GoReleaser
+        id: publish
+        if: steps.check_release.outputs.published == 'false'
+        continue-on-error: true
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           # either 'goreleaser' (default) or 'goreleaser-pro'
@@ -54,3 +81,10 @@ jobs:
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ steps.generate_token.outputs.token }}
           # Your GoReleaser Pro key, if you are using the 'goreleaser-pro' distribution
           # GORELEASER_KEY: ${{ secrets.GORELEASER_KEY }}
+      - name: Check whether the release was completed after GoReleaser failed
+        if: steps.publish.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+          REQUIRE_PUBLISHED: "true"
+        run: bash scripts/release/goreleaser/check_published.sh

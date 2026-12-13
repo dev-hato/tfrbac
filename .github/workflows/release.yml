@@ -88,3 +88,5 @@ jobs:
           RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
           REQUIRE_PUBLISHED: "true"
         run: bash scripts/release/goreleaser/check_published.sh
+        with:
+          version: v2.18.2

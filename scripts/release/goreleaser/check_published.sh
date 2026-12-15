@@ -13,14 +13,7 @@ status=$(curl --silent --show-error --output "$release_json" --write-out '%{http
 	<<<"Authorization: Bearer $GH_TOKEN")
 
 case "$status" in
-200 | 404) ;;
-*)
-	echo "Could not check release $tag (HTTP $status)." >&2
-	exit 1
-	;;
-esac
-
-if [[ "$status" == 200 ]]; then
+200)
 	if ! jq -e --arg tag "$tag" '.tag_name == $tag and (.immutable | type) == "boolean" and (.draft | type) == "boolean"' "$release_json" >/dev/null; then
 		echo "GitHub returned unexpected release metadata for $tag." >&2
 		exit 1
@@ -33,7 +26,13 @@ if [[ "$status" == 200 ]]; then
 			exit 1
 		fi
 	fi
-fi
+	;;
+404) ;;
+*)
+	echo "Could not check release $tag (HTTP $status)." >&2
+	exit 1
+	;;
+esac
 
 if [[ "$status" == 404 ]] || ! jq -e '.immutable == true and .draft == false' "$release_json" >/dev/null; then
 	if [[ "${REQUIRE_PUBLISHED:-false}" == true ]]; then

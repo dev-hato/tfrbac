@@ -383,6 +383,18 @@ func Test_tfrbac(t *testing.T) {
 		args     args
 		expected []byte
 	}{
+		"only-remove-top-level-blocks": {
+			args: args{input: []byte(`resource "example" "nested" {
+  moved {}
+}
+
+moved {}
+`)},
+			expected: []byte(`resource "example" "nested" {
+  moved {}
+}
+`),
+		},
 		"empty": {
 			args: args{
 				input: []byte(""),

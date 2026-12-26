@@ -383,15 +383,18 @@ func Test_tfrbac(t *testing.T) {
 		args     args
 		expected []byte
 	}{
-		"only-remove-top-level-blocks": {
-			args: args{input: []byte(`resource "example" "nested" {
-  moved {}
+		"keep-moved-key-in-resource": {
+			args: args{input: []byte(`resource "terraform_data" "new" {
+  input = { moved = true }
 }
 
-moved {}
+moved {
+  from = terraform_data.old
+  to   = terraform_data.new
+}
 `)},
-			expected: []byte(`resource "example" "nested" {
-  moved {}
+			expected: []byte(`resource "terraform_data" "new" {
+  input = { moved = true }
 }
 `),
 		},

@@ -178,8 +178,7 @@ func chmodWriteAndClose(wf *os.File, perm os.FileMode, data []byte) (err error) 
 
 func tfrbac(body *hclwrite.Body) hclwrite.Tokens {
 	tokens := body.BuildTokens(nil)
-	result := make(hclwrite.Tokens, 0, len(tokens))
-	start := 0
+	result := tokens[:0]
 	for _, block := range body.Blocks() {
 		switch block.Type() {
 		case "moved", "import", "removed":
@@ -187,32 +186,23 @@ func tfrbac(body *hclwrite.Body) hclwrite.Tokens {
 			continue
 		}
 
-		// Blocks and body share token pointers. Identity distinguishes a
-		// top-level block from an identical block nested in another body.
+		// ブロックと本文は同じトークンを共有するので、先頭のポインタで位置を特定できる
 		removed := block.BuildTokens(nil)
-		if len(removed) == 0 {
-			continue
-		}
-		offset := slices.Index(tokens[start:], removed[0])
-		if offset < 0 {
-			continue
-		}
-		end := start + offset
+		end := slices.Index(tokens, removed[0])
 		next := end + len(removed)
-		if next > len(tokens) || !slices.Equal(tokens[end:next], removed) {
+		if end < 0 || next > len(tokens) {
 			continue
 		}
 		if next < len(tokens) && tokens[next].Type == hclsyntax.TokenNewline {
 			next++
-		} else if end-start > 2 &&
+		} else if end > 2 &&
 			tokens[end-1].Type == hclsyntax.TokenNewline &&
 			tokens[end-2].Type == hclsyntax.TokenNewline {
-			// At EOF remove the blank line preceding the block.
 			end--
 		}
-		result = append(result, tokens[start:end]...)
-		start = next
+		result = append(result, tokens[:end]...)
+		tokens = tokens[next:]
 	}
 
-	return append(result, tokens[start:]...)
+	return append(result, tokens...)
 }

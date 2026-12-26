@@ -383,6 +383,21 @@ func Test_tfrbac(t *testing.T) {
 		args     args
 		expected []byte
 	}{
+		"keep-moved-key-in-resource": {
+			args: args{input: []byte(`resource "terraform_data" "new" {
+  input = { moved = true }
+}
+
+moved {
+  from = terraform_data.old
+  to   = terraform_data.new
+}
+`)},
+			expected: []byte(`resource "terraform_data" "new" {
+  input = { moved = true }
+}
+`),
+		},
 		"empty": {
 			args: args{
 				input: []byte(""),

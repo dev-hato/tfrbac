@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
-npm ci
+# 書き込み権限のあるジョブで動くため、依存パッケージのスクリプトは実行しない
+npm ci --ignore-scripts
 tag_name="$(yq '.jobs.super-linter.steps[-1].uses' .github/workflows/super-linter.yml | sed -e 's;/slim@.*;:slim;g')"
 tag_version="$(yq '.jobs.super-linter.steps[-1].uses | line_comment' .github/workflows/super-linter.yml)"
 PATH="$(docker run --rm --entrypoint '' "ghcr.io/${tag_name}-${tag_version}" /bin/sh -c 'echo $PATH')"

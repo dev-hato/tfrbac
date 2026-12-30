@@ -1,6 +1,6 @@
 ---
 description: How to write tests
-applyTo: '**/*_test.go'
+applyTo: '**/*.go'
 ---
 # Testing
 

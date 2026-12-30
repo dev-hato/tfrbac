@@ -4,8 +4,6 @@ Read `README.md` for scope and test commands. Edit
 `.rulesync/rules/*.md` to change agent guides. Do not edit generated files.
 Regenerate with
 `npm ci --ignore-scripts` followed by `npx --no-install rulesync generate`.
-The full `scripts/format/format/format.sh` also changes Go files and dependencies.
-It synchronizes the GoReleaser version using Docker and yq.
 
 ## Collaboration
 
@@ -22,8 +20,8 @@ It synchronizes the GoReleaser version using Docker and yq.
 # CI and dependencies
 
 - Pass workflow inputs through `env:`, quote expansions, and avoid `eval`.
-  Use least privilege. Disable credential persistence and npm lifecycle scripts
-  in write jobs. Pin Actions by full SHA and avoid freshly published dependencies.
+  Use least privilege. Disable npm lifecycle scripts in write jobs. Avoid
+  freshly published dependencies.
 
 # Editing files safely
 

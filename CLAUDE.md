@@ -4,8 +4,6 @@ Read `README.md` for scope and test commands. Edit
 `.rulesync/rules/*.md` to change agent guides. Do not edit generated files.
 Regenerate with
 `npm ci --ignore-scripts` followed by `npx --no-install rulesync generate`.
-The full `scripts/format/format/format.sh` also changes Go files and dependencies.
-It synchronizes the GoReleaser version using Docker and yq.
 
 ## Collaboration
 

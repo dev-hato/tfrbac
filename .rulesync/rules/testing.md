@@ -3,7 +3,7 @@ root: false
 targets:
   - "*"
 globs:
-  - "**/*_test.go"
+  - "**/*.go"
 description: How to write tests
 ---
 

@@ -4,7 +4,8 @@ Read `README.md` for scope and test commands. Edit `.rulesync/rules/*.md` to
 change agent guides, not the files generated from them. Regenerate with
 `npm ci --ignore-scripts` followed by `npx --no-install rulesync generate`.
 
-- Report vulnerabilities privately.
+- Report vulnerabilities privately. Verify security regression tests fail before
+  the fix and pass afterwards.
 - Use JST in comments, commits, issues and PRs. Convert date-only values from
   another zone to the corresponding JST range.
 - Add commits after review begins. For an authorized rewrite, record the included
@@ -32,4 +33,3 @@ change agent guides, not the files generated from them. Regenerate with
   successfully before renaming. Wrap errors with `errors.Wrap` and retain deferred
   close errors via `errors.Join`.
 - Keep tests that change the process working directory or shared hooks serial.
-- Verify security regression tests fail before the fix and pass afterwards.

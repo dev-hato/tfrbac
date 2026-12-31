@@ -20,4 +20,3 @@ description: How to edit files safely and test the Go code
   successfully before renaming. Wrap errors with `errors.Wrap` and retain deferred
   close errors via `errors.Join`.
 - Keep tests that change the process working directory or shared hooks serial.
-- Verify security regression tests fail before the fix and pass afterwards.

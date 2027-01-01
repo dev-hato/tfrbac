@@ -1,0 +1,3 @@
+# rulesync output differs from Prettier formatting and is restored on every regeneration, so exclude it from checks
+.claude/rules/
+.github/instructions/

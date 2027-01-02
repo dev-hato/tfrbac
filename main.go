@@ -194,10 +194,12 @@ func tfrbac(body *hclwrite.Body) hclwrite.Tokens {
 			continue
 		}
 		if next < len(tokens) && tokens[next].Type == hclsyntax.TokenNewline {
+			// ブロック直後の改行も削除する
 			next++
 		} else if end > 2 &&
 			tokens[end-1].Type == hclsyntax.TokenNewline &&
 			tokens[end-2].Type == hclsyntax.TokenNewline {
+			// 後ろに改行がなければ、直前の空行を1行だけ削除する
 			end--
 		}
 		result = append(result, tokens[:end]...)
